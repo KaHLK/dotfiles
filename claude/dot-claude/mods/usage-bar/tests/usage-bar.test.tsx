@@ -73,7 +73,6 @@ for (const [id, shown] of [
 
 const footer = (on: On, model = 'claude-opus-5-5') => {
   mock.clock(on, { now: NOW })
-  mock.env(on, { HOME: '/Users/me' })
   on('ui.render', ($, e) => {
     const { Box } = $.ui.resolve(e)
     return <Box />
@@ -93,23 +92,16 @@ const step = (effort: TurnStepInput['effort'], agentId?: string): TurnStepInput 
 const mountFooter = ($: Engine) =>
   $.ui.mount({ plugin: 'usage-bar', surface: 'terminal', component: 'SessionMode', props: FOOTER_PROPS })
 
-test('session start seeds effort from settings and caveman from its flag file', async ($, on) => {
+test('session start seeds effort from settings', async ($, on) => {
   footer(on)
-  const read: string[] = []
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } }))
   on('settings.read', () => ({ value: { effortLevel: 'high' } }))
-  on('fs.read', ($, e) => {
-    read.push(e.path)
-    return { value: 'ultra\n' }
-  })
 
   await $.session.start({ cwd: '/Users/me/project', surface: 'terminal', isInteractive: true })
   const ui = await mountFooter($)
 
-  expect(read).toEqual(['/Users/me/.claude/.caveman-active'])
   expect((await ui.find({ type: 'Text', text: 'Opus 5.5 · high' })) !== undefined).toBe(true)
-  expect((await ui.find({ type: 'Text', text: '[CAVEMAN:ULTRA]' }))?.props.color).toBe('#d78700')
 })
 
 test('main-thread step sets effort, a subagent step leaves it', async ($, on) => {
@@ -134,32 +126,6 @@ test('model shows without effort when none is known', async ($, on) => {
 
   expect((await ui.find({ type: 'Text', text: 'Opus 5.5' })) !== undefined).toBe(true)
   expect(await ui.find({ type: 'Text', text: /·/ })).toBe(undefined)
-})
-
-test('caveman label follows the flag file across prompts', async ($, on) => {
-  footer(on)
-  let flag: string | null = null
-  on('fs.read', () => {
-    if (flag === null) throw new Error('ENOENT')
-    return { value: flag }
-  })
-  on('prompt.submit', ($, e) => ({ text: e.text }))
-  const submit = () => $.prompt.submit({ text: 'hi', wait: false, origin: { kind: 'composer' } })
-
-  await submit()
-  expect(await (await mountFooter($)).find({ type: 'Text', text: /CAVEMAN/ })).toBe(undefined)
-
-  flag = 'full'
-  await submit()
-  expect((await (await mountFooter($)).find({ type: 'Text', text: '[CAVEMAN]' })) !== undefined).toBe(true)
-
-  flag = 'lite'
-  await submit()
-  expect((await (await mountFooter($)).find({ type: 'Text', text: '[CAVEMAN:LITE]' })) !== undefined).toBe(true)
-
-  flag = null
-  await submit()
-  expect(await (await mountFooter($)).find({ type: 'Text', text: /CAVEMAN/ })).toBe(undefined)
 })
 
 test('footer keeps the engine mode labels beside its own', async ($, on) => {

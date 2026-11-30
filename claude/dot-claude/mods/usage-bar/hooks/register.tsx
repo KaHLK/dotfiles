@@ -10,7 +10,6 @@ export const register: Register = on => {
     const { effortLevel } = await $.settings.read()
     await store($, context, rateLimits)
     if (typeof effortLevel === 'string') await setEffort($, effortLevel)
-    await refreshCaveman($)
 
     return result
   })
@@ -25,20 +24,6 @@ export const register: Register = on => {
     if (e.agentId === undefined && e.effort !== undefined) await setEffort($, String(e.effort))
 
     return yield* next(e)
-  })
-
-  // Caveman's own prompt hook writes the flag file, so read it after the chain
-  on('prompt.submit', async ($, e, next) => {
-    const result = await next(e)
-    await refreshCaveman($)
-
-    return result
-  }).catch(($, e, next) => next(e))
-
-  on('turn.complete', async ($, e, next) => {
-    await refreshCaveman($)
-
-    return next(e)
   })
 
   // Right end of the footer row; the engine's mode labels stay, ours follow
@@ -79,21 +64,16 @@ type Segment = {
 const segmentsOf = async ($: EngineInterface): Promise<Segment[]> => {
   const current = (await read($, snapshot)) ?? {}
   const currentEffort = await read($, effort)
-  const currentCaveman = await read($, caveman)
   const model = displayName(await $.session.model())
   const now = await $.clock.now()
-  const segments: Segment[] = []
-
-  if (currentCaveman !== null) {
-    segments.push({ key: 'caveman', text: cavemanLabel(currentCaveman), sep: '', style: { color: CAVEMAN_COLOR } })
-  }
-
-  segments.push({
-    key: 'model',
-    text: currentEffort === null ? model : `${model} · ${currentEffort}`,
-    sep: segments.length === 0 ? '' : ' ',
-    style: { dimColor: true },
-  })
+  const segments: Segment[] = [
+    {
+      key: 'model',
+      text: currentEffort === null ? model : `${model} · ${currentEffort}`,
+      sep: '',
+      style: { dimColor: true },
+    },
+  ]
 
   let usageSep = '  '
 
@@ -124,29 +104,13 @@ const segmentsOf = async ($: EngineInterface): Promise<Segment[]> => {
 }
 
 const BAR_WIDTH = 10
-// xterm 172, as the old status line drew it
-const CAVEMAN_COLOR = '#d78700'
 
 const snapshot = atom({ plugin: 'usage-bar', key: 'snapshot' } as const, null)
 const effort = atom({ plugin: 'usage-bar', key: 'effort' } as const, null)
-const caveman = atom({ plugin: 'usage-bar', key: 'caveman' } as const, null)
 
 // Skip same-value writes: each one redraws the band
 const setEffort = async ($: EngineInterface, value: string) => {
   if ((await read($, effort)) !== value) await update($, effort, () => value)
-}
-
-const setCaveman = async ($: EngineInterface, value: string | null) => {
-  if ((await read($, caveman)) !== value) await update($, caveman, () => value)
-}
-
-const refreshCaveman = async ($: EngineInterface) => {
-  const home = (await $.env.get('HOME')) ?? ''
-  const mode = await $.fs.read(`${home}/.claude/.caveman-active`).then(
-    text => String(text).trim(),
-    () => null,
-  )
-  await setCaveman($, mode)
 }
 
 // `claude-opus-5-5[1m]` → `Opus 5.5 (1M context)`; unknown shapes pass through
@@ -161,9 +125,6 @@ const displayName = (id: string) => {
 
   return isLong === undefined ? name : `${name} (1M context)`
 }
-
-const cavemanLabel = (mode: string) =>
-  mode === '' || mode === 'full' ? '[CAVEMAN]' : `[CAVEMAN:${mode.toUpperCase()}]`
 
 const store = ($: EngineInterface, context: SessionContextUsage, rateLimits: SessionRateLimit[]) =>
   update($, snapshot, (): Snapshot => ({
