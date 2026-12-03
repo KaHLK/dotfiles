@@ -18,22 +18,36 @@ source "$SCRIPT_DIR/lib.sh"
 yay
 
 install bat
+install binocle
+install btop
 install dust
 install eza
 install fd
+install ffmpeg
 install firefox
 install fish
 install fzf
 install ghostty
+install github-cli gh
+install hexyl
+install hunspell
+install hyperfine
 install jq
 install just
 install lefthook
 install lf
 install mold
 install neovim nvim
+install ouch
+install pastel
+install ripgrep rg
 install scc
 install scrcpy
+install shellcheck
+install starship
 install stow
+install tmux
 install zed zeditor
+install zoxide
 
 # install rustup

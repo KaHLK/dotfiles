@@ -28,16 +28,34 @@ if ! [ -d "/Applications/Firefox.app" ]; then
 fi
 
 install bat
+install binocle
+install btop
+install colima
+install coreutils-uutils
 install dust
 install eza
 install fd
+install ffmpeg
 install fish
+install flock
 install fzf
+install gh
+install git
+install hexyl
+install hunspell
+install hyperfine
 install jq
 install just
 install lefthook
 install lf
 install neovim nvim
+install ouch
+install pastel
+install ripgrep rg
 install scc
 install scrcpy
+install shellcheck
+install starship
 install stow
+install tmux
+install zoxide
