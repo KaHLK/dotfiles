@@ -22,9 +22,9 @@ if ! [ -x "$(command -v ghostty)" ]; then
     echo "Ghostty must be installed manually: https://ghostty.org/download"
 fi
 
-if ! [ -d "/Applications/Firefox Developer Edition.app" ]; then
+if ! [ -d "/Applications/Firefox.app" ]; then
     echo ""
-    echo "Firefox Developer Edition must be installed manually: https://www.mozilla.org/firefox/developer/"
+    echo "Firefox must be installed manually: https://www.mozilla.org/firefox/new/"
 fi
 
 install stow

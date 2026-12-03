@@ -20,7 +20,7 @@ yay
 install stow
 install fish
 install ghostty
-install firefox-developer-edition
+install firefox
 install bat
 install eza
 install fd
