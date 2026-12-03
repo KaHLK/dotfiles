@@ -8,9 +8,9 @@ Stow is invoked with the `--dotfiles` flag, which translates any `dot-` prefix i
 
 For example:
 ```
-fish/dot-config/fish/config.fish  ->  ~/.config/fish/config.fish
-git/dot-config/git/config         ->  ~/.config/git/config
-claude/dot-claude/settings.json   ->  ~/.claude/settings.json
+config/fish/dot-config/fish/config.fish  ->  ~/.config/fish/config.fish
+config/git/dot-config/git/config         ->  ~/.config/git/config
+config/claude/dot-claude/settings.json   ->  ~/.claude/settings.json
 ```
 
 ## Prerequisites
@@ -33,7 +33,7 @@ claude/dot-claude/settings.json   ->  ~/.claude/settings.json
 ./init.sh
 ```
 
-The `packages` file controls which directories get stowed.
+Each directory in `config/` is a stow package. `util/` holds helper scripts.
 
 ## Uninstalling
 
@@ -56,15 +56,14 @@ Custom fish functions included in the `fish` package:
 
 ## Adding a new package
 
-1. Create a directory at the repo root named after the package (e.g. `foo/`)
+1. Create a directory in `config/` named after the package (e.g. `config/foo/`)
 2. Mirror the target home directory structure inside it, using `dot-` in place of leading dots
-3. Add the directory name to the `packages` file
-4. Run `./init.sh` or `stow --dotfiles foo` to create the symlinks
+3. Run `./init.sh` to create the symlinks
 
 For example, to manage `~/.config/foo/config.toml`:
 
 ```
-foo/
+config/foo/
 └── dot-config/
     └── foo/
         └── config.toml

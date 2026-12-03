@@ -32,11 +32,11 @@ OS="$(uname -s)"
 
 case "$OS" in
     Darwin)
-        bash "$SCRIPT_DIR/darwin.sh"
+        bash "$SCRIPT_DIR/util/darwin.sh"
         ;;
     Linux)
         if [ -f /etc/os-release ] && grep -qi 'arch\|manjaro\|endeavour' /etc/os-release; then
-            bash "$SCRIPT_DIR/arch.sh"
+            bash "$SCRIPT_DIR/util/arch.sh"
         else
             echo "Unsupported Linux distribution."
             exit 1
