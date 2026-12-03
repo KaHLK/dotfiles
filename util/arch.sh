@@ -17,15 +17,14 @@ source "$SCRIPT_DIR/lib.sh"
 
 yay
 
-install stow
-install fish
-install ghostty
-install firefox
 install bat
+install dust
 install eza
 install fd
+install firefox
+install fish
 install fzf
-install dust
+install ghostty
 install jq
 install just
 install lefthook
@@ -34,6 +33,7 @@ install mold
 install neovim nvim
 install scc
 install scrcpy
+install stow
 install zed zeditor
 
 # install rustup

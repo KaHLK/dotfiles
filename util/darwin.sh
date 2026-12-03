@@ -27,13 +27,12 @@ if ! [ -d "/Applications/Firefox.app" ]; then
     echo "Firefox must be installed manually: https://www.mozilla.org/firefox/new/"
 fi
 
-install stow
-install fish
 install bat
+install dust
 install eza
 install fd
+install fish
 install fzf
-install dust
 install jq
 install just
 install lefthook
@@ -41,3 +40,4 @@ install lf
 install neovim nvim
 install scc
 install scrcpy
+install stow
