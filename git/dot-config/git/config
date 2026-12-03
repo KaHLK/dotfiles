@@ -28,6 +28,7 @@
 [core]
     editor = nvim
     hooksPath = $GIT_DIR/hooks
+	pager = delta
 
 [commit]
     verbose = true
