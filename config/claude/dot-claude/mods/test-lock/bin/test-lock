@@ -132,6 +132,8 @@ if ! lock_fd 9 0; then
     echo "test-lock: gave up after ${wait}s" >&2
     exit $EX_TEMPFAIL
   }
+  # Marks when a command that shows nothing at start begins; stderr, like the waiting line, so stdout stays the command's
+  echo "test-lock: lock acquired after ${SECONDS}s" >&2
 fi
 
 write_holder
