@@ -97,11 +97,13 @@ const RUNNING: Record<Kind, string> = { tests: 'tests', build: 'a build or typec
 
 const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`
 
-// A command run through test-lock is left as written, so auto mode reviews it without a rewrite
-const direct = (kind: string, label: string) => `test-lock --kind ${kind} --label ${quote(label)} -- <command>`
+// A command run through test-lock is left as written, so auto mode reviews it without a rewrite.
+// The model's label names its work; the session's label (repo and id) only names the place.
+const direct = (kind: string) =>
+  `test-lock --kind ${kind} --label '<PR, branch, worktree or change>' -- <command>. Make the label name the PR, branch, worktree or change you work on, so other sessions see where it runs.`
 
-const handsOff = (label: string) =>
-  `Don't take the test lock by hand: no flock, lockf, rm or rip on it, no test-lock --fd, --probe or --file, no ${LOCK_ENV}. Run tests, builds and benchmarks through test-lock instead: ${direct('tests|build|benchmark', label)}`
+const handsOff = () =>
+  `Don't take the test lock by hand: no flock, lockf, rm or rip on it, no test-lock --fd, --probe or --file, no ${LOCK_ENV}. Run tests, builds and benchmarks through test-lock instead: ${direct('tests|build|benchmark')}`
 
 // A plain test-lock run, so a re-send is one too; bash -c keeps compound commands under the lock
 export const wrapCommand = (command: string, lock: Lock, kind: Kind, label: string) =>
@@ -188,7 +190,7 @@ export const register: Register = on => {
     const isTestLockRun = TEST_LOCK_RUN.test(words)
 
     if (TEST_LOCK_BY_HAND.test(words) || LOCK_ENV_SET.test(words)) {
-      return { deny: handsOff(await labelOf($)) }
+      return { deny: handsOff() }
     }
 
     const isLockTool = LOCK_TOOL.test(words)
@@ -208,7 +210,7 @@ export const register: Register = on => {
 
     // Under the wrap, its own flock/lockf would also wait on the lock its shell holds: a deadlock
     if ((kind !== null && namesLock) || (isLockTool && (namesLock || command.includes(LOCK_ENV)))) {
-      return { deny: handsOff(await labelOf($)) }
+      return { deny: handsOff() }
     }
 
     if (!isLocked) {
@@ -257,7 +259,7 @@ export const register: Register = on => {
 
     if (!isTestLockRun) {
       notes.push(
-        `test-lock rewrote this command to run it under the lock, which auto mode refuses until it is re-sent. Run it through test-lock yourself next time, after any \`cd … &&\`: ${direct(lockKind, label)}`,
+        `test-lock rewrote this command to run it under the lock, which auto mode refuses until it is re-sent. Run it through test-lock yourself next time, after any \`cd … &&\`: ${direct(lockKind)}`,
       )
     }
 

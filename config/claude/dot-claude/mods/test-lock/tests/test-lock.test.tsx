@@ -7,7 +7,8 @@ const HOLDER = { kind: 'tests', label: 'stack (abcd1234)', command: 'bun run tes
 const TAKE = "--wait 10 -- bash -c '"
 const HANDS_OFF = "Don't take the test lock by hand"
 // How the mod tells the model to call test-lock itself
-const DIRECT = (kind: string) => `test-lock --kind ${kind} --label 'stack (abcd1234)' -- <command>`
+const DIRECT = (kind: string) =>
+  `test-lock --kind ${kind} --label '<PR, branch, worktree or change>' -- <command>. Make the label name the PR, branch, worktree or change you work on, so other sessions see where it runs.`
 const BAND_PROPS = {
   hasSurvey: false,
   isWorking: false,
@@ -280,7 +281,7 @@ for (const command of [
   })
 }
 
-test('denying a hand-taken lock shows the test-lock command for this session', async ($, on) => {
+test('denying a hand-taken lock shows the labelled test-lock command', async ($, on) => {
   world(on, false)
 
   const called = await $.tool.call({ tool: 'Bash', command: 'flock ~/.cache/pluto-test.lock bun run test' })

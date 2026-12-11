@@ -24,7 +24,7 @@ Temp output save in `~/.llm-output`, subdir named after repo/branch (whichever e
 # Tests
 Fix issue: failing test replicating issue MUST come first, then fix (human input or human-done). Issue fixed only when test passes. Add more tests if new context appears.
 
-Tests, builds, benchmarks: run through `test-lock --kind tests|build|benchmark -- <command>`, after any `cd … &&`. Never take the lock by hand (`flock`, `lockf`, `test-lock --fd/--probe/--file`).
+Tests, builds, benchmarks: run through `test-lock --kind tests|build|benchmark --label '<PR, branch, worktree or change>' -- <command>`, after any `cd … &&`. Label names your work, so other sessions see where it runs. Never take the lock by hand (`flock`, `lockf`, `test-lock --fd/--probe/--file`).
 
 `pluto` repos (`Pluto-Technology` remote): NEVER run the full test suite. Run only tests relevant to the change; full suite runs in CI once a PR exists.
 
